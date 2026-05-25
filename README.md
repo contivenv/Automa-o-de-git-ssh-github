@@ -1,3 +1,19 @@
+## Permissão para execução do arquivo bash
+
+Para que o script rode de forma correta, os seguintes passos devem ser feitos:
+
+1. Copiar e colar um script em um arquivo de texto e renomear a extensão do arquivo para bash para reconhecer e executar
+2. Dê a permissão para o arquivo ser executado como um "executável" no linux. Isso pode ser feito tanto pela GUI da sua distribuição quanto pelo terminal. Sempre recomendo fazer pelo terminal porque é um meio universal para todas as distribuições linux. No terminal digite o comando:
+
+```
+chmod +x nome_que_deu_ao_seu_arquivo.bash
+```
+`chmod`: Vem de change mode (mudar modo). É o comando principal utilizado para alterar as permissões de acesso (quem pode ler, escrever/editar ou executar) de arquivos e pastas no sistema.
+
+`+x`: É a instrução de permissão. O sinal de mais (+) significa adicionar uma permissão, e o x significa execute (execução). Ou seja, "adicione a permissão de execução".
+
+`nome_que_deu_ao_seu_arquivo.bash`: É o nome exato do arquivo que você está modificando. O final .bash (ou .sh) indica que é um script de shell, mas o comando funciona para qualquer tipo de arquivo que você queira transformar em um executável.
+    
 ## Intruções de uso
 
 1. Se você estiver no Debian 13 (Trixie), sempre dê a permissão de `sudo` para seu usuário local para poder rodar o script corretamente. Se rodar o script com o usuário `root`, ele não vai funcionar. Para dar permissão de `sudo` ao seu usuário local no Debian, execute o comando no terminal usando o usuário `root`:
