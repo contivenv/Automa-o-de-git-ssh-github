@@ -39,4 +39,8 @@ usermod -aG sudo nome_do_seu_usuário
 ? How would you like to authenticate GitHub CLI? Login with a web browser
 ! First copy your one-time code: 5988-4F56
 ```
-3. Coloque esse arquivo do script em um diretório onde você não vai clonar nada do Github, pois se o script rodar e você colocar o caminho de clonagem no mesmo repositório local da sua máquina onde o script está, ele indicará que ao repositório não está vazio e não vai clonar seu conteúdo do GitHub. Para evitar isso, coloque o script, por exemplo na pasta de Downloads e aponte o caminho da clonagem para o repositório de Documentos.
+3. Coloque esse arquivo do script em um diretório onde você não vai clonar nada do Github, pois se o script rodar e você colocar o caminho de clonagem no mesmo repositório local da sua máquina onde o script está, ele indicará que ao repositório não está vazio e não vai clonar seu conteúdo do GitHub. Para evitar isso, coloque o script, por exemplo na pasta de Downloads e aponte o caminho da clonagem para o repositório de Documentos ou se preferir, crie uma subpasta dentro de um diretório raiz dentro da sua máquina e clone lá dentro. Exemplo:
+
+```
+/home/guilherme/Documentos/meus_arquivos_do_github
+```
