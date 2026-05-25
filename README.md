@@ -14,7 +14,7 @@ chmod +x nome_que_deu_ao_seu_arquivo.bash
 
 `nome_que_deu_ao_seu_arquivo.bash`: É o nome exato do arquivo que você está modificando. O final .bash (ou .sh) indica que é um script de shell, mas o comando funciona para qualquer tipo de arquivo que você queira transformar em um executável.
     
-## Intruções de uso
+## Instruções de uso
 
 1. Se você estiver no Debian 13 (Trixie), sempre dê a permissão de `sudo` para seu usuário local para poder rodar o script corretamente. Se rodar o script com o usuário `root`, ele não vai funcionar. Para dar permissão de `sudo` ao seu usuário local no Debian, execute o comando no terminal usando o usuário `root`:
 
@@ -32,7 +32,7 @@ usermod -aG sudo nome_do_seu_usuário
 
 `nome_do_usuário`: É o login exato do usuário que receberá esses privilégios (você deve substituir isso pelo nome real da conta, como joao, maria, etc.).
 
-3. Os números para realizar a autenticação que pedem no navegar está no seu terminal, ele aparece listado lá antes de abrir a página web sozinha no seu navegador web. Exemplo de como fica:
+2. Os números para realizar a autenticação que pedem no navegar está no seu terminal, ele aparece listado lá antes de abrir a página web sozinha no seu navegador web. Exemplo de como fica:
 
 ```
 ? Title for your SSH key: debian-gnome-13
