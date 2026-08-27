@@ -4,10 +4,10 @@ EMAIL="seu_email"
 NOME="seu_nome"
 KEY_PATH="$HOME/.ssh/id_ed25519"
 
-echo "[INFO] Iniciando provisionamento do ambiente (Debian/Fedora)..."
+echo "[INFO] Iniciando provisionamento do ambiente (Debian/Fedora/Arch)..."
 
 # 1. Detecção de SO e Instalação de Dependências
-# aqui ele indentifica quais das distribuições Linux você está usando. Seja ela derivadas do Debian ou ou da Red Hat (usei fedora aqui)
+# aqui ele indentifica quais das distribuições Linux você está usando. Seja ela derivadas do Debian, Red Hat ou Arch Linux.
 if command -v apt &> /dev/null; then
     echo "[INFO] Gerenciador de pacotes APT detectado (Base Debian/Mint/Ubuntu)."
     echo "[INFO] Atualizando repositórios e instalando dependências..."
@@ -17,8 +17,13 @@ elif command -v dnf &> /dev/null; then
     echo "[INFO] Gerenciador de pacotes DNF detectado (Base Fedora/RHEL)."
     echo "[INFO] Instalando dependências..."
     sudo dnf install -y git gh
+elif command -v pacman &> /dev/null; then
+    echo "[INFO] Gerenciador de pacotes PACMAN detectado (Base Arch/Manjaro)."
+    echo "[INFO] Atualizando repositórios e instalando dependências..."
+    # No Arch, o pacote do GitHub CLI se chama github-cli, mas o comando continua sendo gh
+    sudo pacman -Sy --noconfirm git github-cli
 else
-    echo "[ERROR] Sistema operacional não suportado por este script (apt/dnf não encontrados)."
+    echo "[ERROR] Sistema operacional não suportado por este script (apt/dnf/pacman não encontrados)."
     echo "[ERROR] Instale o git e o gh manualmente e execute o script novamente."
     exit 1
 fi
@@ -73,6 +78,6 @@ fi
 
 cd "$TARGET_PATH" || exit
 echo "[INFO] Clonando repositório em: $(pwd)"
-git clone git@github.com:contivenv/CompTIA-Security-.git .
+git clone git@github.com:contivenv/Vault_tecnologias_guilherme.git .
 
 echo "[SUCCESS] Ambiente provisionado com sucesso."
