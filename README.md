@@ -1,46 +1,118 @@
-## Permissão para execução do arquivo bash
+# Script de Provisionamento de Ambiente
 
-Para que o script rode de forma correta, os seguintes passos devem ser feitos:
+Script em Bash que prepara uma máquina Linux recém-formatada para trabalhar com GitHub via SSH e baixa automaticamente os repositórios de estudo na pasta de documentos.
 
-1. Copiar e colar um script em um arquivo de texto e renomear a extensão do arquivo para bash para reconhecer e executar
-2. Dê a permissão para o arquivo ser executado como um "executável" no linux. Isso pode ser feito tanto pela GUI da sua distribuição quanto pelo terminal. Sempre recomendo fazer pelo terminal porque é um meio universal para todas as distribuições linux. No terminal digite o comando:
+## O que o script faz
 
-```
-chmod +x nome_que_deu_ao_seu_arquivo.bash
-```
-`chmod`: Vem de change mode (mudar modo). É o comando principal utilizado para alterar as permissões de acesso (quem pode ler, escrever/editar ou executar) de arquivos e pastas no sistema.
+1. Detecta o sistema operacional e instala `git` e `gh` (GitHub CLI)
+2. Configura nome e e-mail globais do Git
+3. Gera uma chave SSH Ed25519 (se ainda não existir)
+4. Inicia o agente SSH e adiciona a chave
+5. Autentica no GitHub pelo terminal (`gh auth login`)
+6. Valida a conexão SSH com o GitHub
+7. Descobre a pasta `Documents` ou `Documentos`
+8. Clona os repositórios, pulando os que já existem
 
-`+x`: É a instrução de permissão. O sinal de mais (+) significa adicionar uma permissão, e o x significa execute (execução). Ou seja, "adicione a permissão de execução".
+## Sistemas compatíveis
 
-`nome_que_deu_ao_seu_arquivo.bash`: É o nome exato do arquivo que você está modificando. O final .bash (ou .sh) indica que é um script de shell, mas o comando funciona para qualquer tipo de arquivo que você queira transformar em um executável.
-    
-## Instruções de uso
+| Sistema | Gerenciador usado | Observação |
+|---|---|---|
+| Bazzite (e outros Fedora Atomic) | `rpm-ostree` / Homebrew | Pode pedir reinício |
+| Fedora Workstation | `dnf` | |
+| Ubuntu, Mint, Lubuntu | `apt` | `gh` disponível nas versões atuais |
+| Debian | `apt` | `gh` disponível no Debian 12 ou mais novo |
 
-1. Se você estiver no Debian 13 (Trixie), sempre dê a permissão de `sudo` para seu usuário local para poder rodar o script corretamente. Se rodar o script com o usuário `root`, ele não vai funcionar. Para dar permissão de `sudo` ao seu usuário local no Debian, execute o comando no terminal usando o usuário `root`:
+> Em versões antigas (Debian 11, Ubuntu 20.04 ou anteriores), o pacote `gh` não está nos repositórios padrão e a instalação automática pode falhar.
+
+## Repositórios clonados (exemplo para repositórios pessoais meus, altere para sua necessidade)
+
+- `contivenv/Vault_tecnologias_guilherme`
+- `contivenv/pos-ciber-usp`
+- `contivenv/CompTIA-Security-`
+
+Para adicionar ou remover repositórios, edite a lista `REPOS` no topo do script.
+
+## Como executar
+
+1. Salve o script como `provisionar.sh`.
+2. Dê permissão de execução:
+
+   ```bash
+   chmod +x provisionar.sh
+   ```
+
+3. Execute **sem `sudo`** (o script chama `sudo` sozinho quando precisa):
+
+   ```bash
+   ./provisionar.sh
+   ```
+
+4. Durante a execução, será preciso:
+   - digitar a senha de administrador (instalação de pacotes);
+   - seguir o fluxo do `gh auth login`: abrir o link no navegador e digitar o código (Device Code) exibido no terminal.
+
+### No Bazzite
+
+Se faltar `git` ou `gh` e eles forem instalados via `rpm-ostree`, o script avisa e encerra. Nesse caso:
+
+1. Reinicie o computador.
+2. Execute o script novamente. Dessa vez ele segue direto para a configuração.
+
+## Como funciona (detalhes)
+
+### Detecção do sistema
+
+O script testa, nesta ordem: `rpm-ostree` (sistemas atômicos), `apt` (Debian/Ubuntu) e `dnf` (Fedora). A ordem importa: o `rpm-ostree` vem primeiro para que o Bazzite não caia no ramo do `dnf`.
+
+### Chave SSH
+
+- Tipo: Ed25519, salva em `~/.ssh/id_ed25519`.
+- Se a chave já existir, ela é reaproveitada, nunca sobrescrita.
+- A chave é criada **sem passphrase** (`-N ""`) para manter o script automático.
+
+### Validação da conexão
+
+O script executa `ssh -T git@github.com` e procura a frase `successfully authenticated` na resposta. Se não encontrar, ele exibe o erro e para, evitando tentar clonar sem acesso.
+
+### Pasta de destino
+
+1. Usa `xdg-user-dir DOCUMENTS`, que retorna a pasta no idioma do sistema.
+2. Se falhar, procura `~/Documentos` e depois `~/Documents`.
+3. Se nenhuma existir, cria `~/Documents`.
+
+### Clonagem
+
+Para cada repositório da lista, o script verifica se a pasta com `.git` já existe. Se existir, pula. Se não, executa `git clone`. Uma falha em um repositório não interrompe os demais.
+
+## Configurações
+
+No topo do script:
 
 ```bash
-usermod -aG sudo nome_do_seu_usuário
+EMAIL="seu-email@exemplo.com"
+NOME="Seu Nome"
+KEY_PATH="$HOME/.ssh/id_ed25519"
 ```
 
-`usermod`: É o comando principal utilizado para modificar as configurações ou propriedades de uma conta de usuário no sistema.
+## Segurança
 
-`-a` (append / anexar): É a opção para adicionar. Isso é crucial: ele garante que o usuário seja acrescentado ao novo grupo sem ser removido dos grupos aos quais já pertence.
+- A chave privada sem passphrase dá acesso à sua conta GitHub a quem copiar o arquivo `~/.ssh/id_ed25519`. Nunca compartilhe esse arquivo.
+- Para maior proteção, gere a chave com passphrase (remova `-N ""` do `ssh-keygen`; o script passará a pedir a senha).
+- O script usa `StrictHostKeyChecking=accept-new`: aceita automaticamente o servidor do GitHub na primeira conexão, mas recusa se a identidade dele mudar depois.
 
-`-G` (Groups / Grupos): Indica que você está especificando um ou mais grupos suplementares para o usuário. (As flags -a e -G são quase sempre usadas juntas na forma -aG).
+## Solução de problemas
 
-`sudo`: É o nome do grupo que possui permissões de superusuário. Membros deste grupo podem executar comandos restritos com privilégios de administrador, bastando digitar a palavra sudo antes dos comandos. (Nota: em sistemas baseados em Red Hat/CentOS, esse grupo geralmente se chama wheel em vez de sudo).
+| Problema | Causa provável | O que fazer |
+|---|---|---|
+| `gh: command not found` após instalar | Bazzite: pacote só vale depois do reinício | Reinicie e rode de novo |
+| `Falha na validação SSH` | Chave não registrada no GitHub | Refaça `gh auth login` ou adicione a chave em GitHub > Settings > SSH keys |
+| `Permission denied (publickey)` | Agente SSH sem a chave | Rode `ssh-add ~/.ssh/id_ed25519` |
+| Pacote `gh` não encontrado (apt) | Versão antiga do Debian/Ubuntu | Instale o `gh` pelo repositório oficial do GitHub |
 
-`nome_do_usuário`: É o login exato do usuário que receberá esses privilégios (você deve substituir isso pelo nome real da conta, como joao, maria, etc.).
+## Verificação antes de rodar
 
-2. Os números para realizar a autenticação que pedem no navegar está no seu terminal, ele aparece listado lá antes de abrir a página web sozinha no seu navegador web. Exemplo de como fica:
+Para checar erros de sintaxe sem executar nada:
 
-```
-? Title for your SSH key: debian-gnome-13
-? How would you like to authenticate GitHub CLI? Login with a web browser
-! First copy your one-time code: 5988-4F56
-```
-3. Coloque esse arquivo do script em um diretório onde você não vai clonar nada do Github, pois se o script rodar e você colocar o caminho de clonagem no mesmo repositório local da sua máquina onde o script está, ele indicará que ao repositório não está vazio e não vai clonar seu conteúdo do GitHub. Para evitar isso, coloque o script, por exemplo na pasta de Downloads e aponte o caminho da clonagem para o repositório de Documentos ou se preferir, crie uma subpasta dentro de um diretório raiz dentro da sua máquina e clone lá dentro. Exemplo:
-
-```
-/home/guilherme/Documentos/meus_arquivos_do_github
+```bash
+bash -n provisionar.sh
 ```
